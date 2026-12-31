@@ -42,8 +42,10 @@ Original GAlib 2.4.7:
 
 ## COMPILATION
 
-CMake is used for compilation. There are three things to build: the library, the examples
-and the unit tests. Here is the short version of how to build and test everything:
+CMake builds the library, examples and unit tests by default. Pass
+`-DBUILD_EXAMPLES=OFF` or `-DBUILD_TESTING=OFF` to disable either independently.
+With tests disabled, the library still needs Boost headers but does not require
+Boost.Test or coverage tools.
 
 ### Windows
 
@@ -71,7 +73,7 @@ Using [vcpkg](https://github.com/microsoft/vcpkg) to install dependencies and [c
 
 - `sudo apt install libboost-test-dev libboost-program-options-dev libx11-dev libxt-dev libxaw7-dev`
 
-If you want to use code coverage:
+For unit tests with GCC, install the coverage tools:
 
 - `sudo apt install lcov gcovr`
 
@@ -87,7 +89,7 @@ Configure and build:
 
 - `mkdir build && cd build`
 
-- `cmake ../` (if you don't want to build examples append `-DBUILD_EXAMPLES=OFF`, if you want to build PVM append `-DBUILD_PVM=ON`)
+- `cmake ../` (append `-DBUILD_PVM=ON` to build PVM examples)
 
 - `make`
 
