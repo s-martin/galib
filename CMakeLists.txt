@@ -19,10 +19,16 @@ else()
     add_compile_definitions(_G_NO_NRV)
 endif()
 
+include(CTest) # defines BUILD_TESTING, enabled by default
+
 set(Boost_USE_STATIC_LIBS OFF)
 set(Boost_USE_MULTITHREADED ON)
 set(Boost_USE_STATIC_RUNTIME OFF)
-find_package(Boost 1.65 REQUIRED COMPONENTS unit_test_framework) # filesystem)
+if(BUILD_TESTING)
+    find_package(Boost 1.65 REQUIRED COMPONENTS unit_test_framework)
+else()
+    find_package(Boost 1.65 REQUIRED)
+endif()
 message(STATUS "Boost version: ${Boost_VERSION}")
 
 # This is needed if your Boost version is newer than your CMake version
@@ -73,16 +79,13 @@ if(NOT MSVC)
     set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 endif()
 
-enable_testing()
-include(CTest)
-
-if(CMAKE_COMPILER_IS_GNUCXX)
+if(BUILD_TESTING AND CMAKE_COMPILER_IS_GNUCXX)
     include(CodeCoverage)
     APPEND_COVERAGE_COMPILER_FLAGS()
     set(COVERAGE_EXCLUDES "/usr/include/*" "examples/*" "test/*")
     SETUP_TARGET_FOR_COVERAGE_LCOV(NAME ${PROJECT_NAME}_lcov EXECUTABLE ${PROJECT_NAME}Test LCOV_ARGS --ignore-errors mismatch,unused,inconsistent)
     SETUP_TARGET_FOR_COVERAGE_GCOVR_HTML(NAME ${PROJECT_NAME}_gcov EXECUTABLE ${PROJECT_NAME}Test)
-elseif(MSVC)
+elseif(BUILD_TESTING AND MSVC)
     add_custom_target(${PROJECT_NAME}Opencppcoverage
         COMMAND opencppcoverage --working_dir ${CMAKE_CURRENT_BINARY_DIR}/test -- ${CMAKE_CURRENT_BINARY_DIR}/test/$<CONFIG>/GAlibTest.exe
         DEPENDS ${PROJECT_NAME}Test)
@@ -93,14 +96,12 @@ add_subdirectory(ga)
 
 if(BUILD_EXAMPLES)
     add_subdirectory(examples)
-endif()
-
-add_subdirectory(test)
-
-# copy test data
-if(BUILD_EXAMPLES)
     file(COPY examples/smiley.txt DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/examples)
     file(COPY examples/tsp_rect_20.txt DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/examples)
 endif()
-file(COPY examples/smiley.txt DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/test)
-file(COPY examples/smiley.txt DESTINATION ${CMAKE_CURRENT_BINARY_DIR}) # for lcov coverage target TODO harmonize
+
+if(BUILD_TESTING)
+    add_subdirectory(test)
+    file(COPY examples/smiley.txt DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/test)
+    file(COPY examples/smiley.txt DESTINATION ${CMAKE_CURRENT_BINARY_DIR}) # for lcov coverage target TODO harmonize
+endif()
